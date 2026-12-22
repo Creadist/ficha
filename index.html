@@ -5,72 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ficha de Emergencia - Darly</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
         .card { background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; overflow: hidden; text-align: center; border: 2px solid #e1e8ed; }
         .header { background: #ff4757; color: white; padding: 15px; font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; }
         .avatar { width: 130px; height: 130px; border-radius: 50%; margin: 20px auto 10px; border: 4px solid #ff4757; object-fit: cover; }
-        h1 { color: #2d3436; font-size: 1.8rem; margin-bottom: 5px; }
-        .breed { color: #636e72; font-size: 0.95rem; margin-bottom: 15px; font-weight: 500; }
-        .info-box { background: #fff0f2; margin: 0 20px 20px; padding: 12px; border-radius: 12px; font-size: 0.88rem; color: #d63031; text-align: left; }
+        h1 { color: #2d3436; font-size: 1.8rem; margin-bottom: 3px; }
+        .breed { color: #636e72; font-size: 0.95rem; margin-bottom: 12px; font-weight: 500; }
+        .owner-info { background: #ffeaa7; color: #2d3436; font-weight: bold; padding: 8px 15px; border-radius: 20px; display: inline-block; font-size: 0.9rem; margin-bottom: 15px; }
+        .info-box { background: #fff0f2; margin: 0 20px 20px; padding: 15px; border-radius: 12px; font-size: 0.9rem; color: #2d3436; text-align: left; line-height: 1.5; }
         .info-box ul { list-style: none; }
-        .info-box li { margin-bottom: 6px; }
+        .info-box li { margin-bottom: 8px; border-bottom: 1px dashed #ffb8b8; padding-bottom: 6px; }
+        .info-box li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
         .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 10px 20px; padding: 14px; border: none; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; text-decoration: none; transition: 0.2s; }
         .btn-call { background: #2ed573; color: white; }
-        .btn-wsp { background: #25d366; color: white; }
+        .btn-geo { background: #ff4757; color: white; }
         .footer { font-size: 0.75rem; color: #b2bec3; margin: 15px 0; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <div class="header">🚨 MASCOTA PERDIDA / CONTACTAR DUEÑO</div>
+    <div class="header">🚨 MASCOTA PERDIDA / CONTACTAR DUEÑA</div>
     
     <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400" alt="Foto de Darly" class="avatar">
     
     <h1>DARLY</h1>
     <p class="breed">Raza Pequeña • Hembra</p>
+    <div class="owner-info">👤 Dueña: Sra. Susana Jimenez</div>
 
     <div class="info-box">
         <ul>
-            <li><strong>🏡 Zona:</strong> San Juan de Lurigancho</li>
-            <li><strong>💊 Datos Especiales:</strong> Muy dócil y cariñosa.</li>
+            <li><strong>🏡 Zona:</strong> San Juan de Lurigancho - Mariscal Cáceres</li>
+            <li><strong>🎂 Nacimiento:</strong> Enero 2017</li>
+            <li><strong>👁️ Salud:</strong> Padece problemas de la vista</li>
+            <li><strong>💊 Datos Especiales:</strong> Muy dócil y cariñosa</li>
         </ul>
     </div>
 
     <!-- Botón directo de llamada -->
     <a href="tel:+51965206586" class="btn btn-call">
-        📞 Llamar a la Dueña
+        📞 Llamar a la Dueña (+51 965 206 586)
     </a>
 
-    <!-- Botón directo de WhatsApp -->
-    <a id="linkWsp" href="[suspicious link removed]." class="btn btn-wsp">
-        💬 Abrir Chat de WhatsApp
-    </a>
+    <!-- Botón interactivo de ubicación por WhatsApp -->
+    <button onclick="enviarUbicacion()" class="btn btn-geo">
+        📍 Enviar Ubicación a la Dueña por WhatsApp
+    </button>
 
     <p class="footer">Tecnología NFC Protegida • CREADIST</p>
 </div>
 
 <script>
-    // Se ejecuta AUTOMÁTICAMENTE apenas abre la página al escanear el NFC
-    window.onload = function() {
-        const telefonoDueño = "51965206586"; // Número registrado
+    const telefonoDueño = "51965206586";
 
+    // Intenta solicitar la ubicación al cargar automáticamente
+    function pedirUbicacionAuto() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 function(position) {
                     const lat = position.coords.latitude;
                     const lon = position.coords.longitude;
                     const mapaUrl = `[suspicious link removed]{lat},${lon}`;
-                    const mensaje = encodeURIComponent(`¡Hola! Encontré a Darly en esta ubicación de Google Maps: ${mapaUrl}`);
-                    
-                    // Redirecciona automáticamente a WhatsApp con el mapa cargado
+                    const mensaje = encodeURIComponent(`¡Hola Sra. Susana! Encontré a Darly en esta ubicación de Google Maps: ${mapaUrl}`);
                     window.location.href = `https://wa.me/${telefonoDueño}?text=${mensaje}`;
                 },
                 function(error) {
-                    console.log("Ubicación no permitida o no disponible.");
-                }
+                    console.log("Esperando toque manual del usuario.");
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
             );
         }
-    };
+    }
+
+    // Función ejecutada al presionar el botón rojo
+    function enviarUbicacion() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const mapaUrl = `[suspicious link removed]{lat},${lon}`;
+                    const mensaje = encodeURIComponent(`¡Hola Sra. Susana! Encontré a Darly en esta ubicación de Google Maps: ${mapaUrl}`);
+                    window.location.href = `https://wa.me/${telefonoDueño}?text=${mensaje}`;
+                },
+                function(error) {
+                    const mensajeFijo = encodeURIComponent("¡Hola Sra. Susana! Encontré a Darly, por favor comuníquese conmigo.");
+                    window.location.href = `https://wa.me/${telefonoDueño}?text=${mensajeFijo}`;
+                }
+            );
+        } else {
+            const mensajeFijo = encodeURIComponent("¡Hola Sra. Susana! Encontré a Darly, por favor comuníquese conmigo.");
+            window.location.href = `https://wa.me/${telefonoDueño}?text=${mensajeFijo}`;
+        }
+    }
+
+    window.onload = pedirUbicacionAuto;
 </script>
