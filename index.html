@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ficha de Emergencia - Darly</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
         body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
         .card { background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; overflow: hidden; text-align: center; border: 2px solid #e1e8ed; }
         .header { background: #ff4757; color: white; padding: 15px; font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; }
@@ -20,6 +20,7 @@
         .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 10px 20px; padding: 14px; border: none; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; text-decoration: none; transition: 0.2s; }
         .btn-call { background: #2ed573; color: white; }
         .btn-geo { background: #ff4757; color: white; }
+        .status-msg { font-size: 0.85rem; color: #d63031; font-weight: bold; margin: 10px 20px; display: none; line-height: 1.3; }
         .footer { font-size: 0.75rem; color: #b2bec3; margin: 15px 0; }
     </style>
 </head>
@@ -49,56 +50,55 @@
     </a>
 
     <!-- Botón interactivo de ubicación por WhatsApp -->
-    <button onclick="enviarUbicacion()" class="btn btn-geo">
+    <button id="btnGps" onclick="enviarUbicacion()" class="btn btn-geo">
         📍 Enviar Ubicación a la Dueña por WhatsApp
     </button>
+    <div id="statusMsg" class="status-msg"></div>
 
     <p class="footer">Tecnología NFC Protegida • CREADIST</p>
 </div>
 
 <script>
-    const telefonoDueño = "51965206586";
-
-    // Intenta solicitar la ubicación al cargar automáticamente
-    function pedirUbicacionAuto() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const mapaUrl = `[suspicious link removed]{lat},${lon}`;
-                    const mensaje = encodeURIComponent(`¡Hola Sra. Susana! Encontré a Darly en esta ubicación de Google Maps: ${mapaUrl}`);
-                    window.location.href = `https://wa.me/${telefonoDueño}?text=${mensaje}`;
-                },
-                function(error) {
-                    console.log("Esperando toque manual del usuario.");
-                },
-                { enableHighAccuracy: true, timeout: 5000 }
-            );
-        }
-    }
-
-    // Función ejecutada al presionar el botón rojo
     function enviarUbicacion() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const mapaUrl = `[suspicious link removed]{lat},${lon}`;
-                    const mensaje = encodeURIComponent(`¡Hola Sra. Susana! Encontré a Darly en esta ubicación de Google Maps: ${mapaUrl}`);
-                    window.location.href = `https://wa.me/${telefonoDueño}?text=${mensaje}`;
-                },
-                function(error) {
-                    const mensajeFijo = encodeURIComponent("¡Hola Sra. Susana! Encontré a Darly, por favor comuníquese conmigo.");
-                    window.location.href = `https://wa.me/${telefonoDueño}?text=${mensajeFijo}`;
-                }
-            );
-        } else {
-            const mensajeFijo = encodeURIComponent("¡Hola Sra. Susana! Encontré a Darly, por favor comuníquese conmigo.");
-            window.location.href = `https://wa.me/${telefonoDueño}?text=${mensajeFijo}`;
+        const telefonoDueño = "51965206586";
+        const btn = document.getElementById("btnGps");
+        const status = document.getElementById("statusMsg");
+
+        btn.disabled = true;
+        btn.innerText = "⏳ Obteniendo ubicación GPS...";
+        status.style.display = "block";
+        status.innerText = "Buscando coordenadas GPS... Acepta el permiso en tu pantalla si te lo solicita.";
+
+        if (!navigator.geolocation) {
+            status.innerText = "Geolocalización no disponible. Abriendo WhatsApp directo...";
+            setTimeout(function() { abrirWhatsAppFijo(telefonoDueño); }, 1200);
+            return;
         }
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const mapaUrl = "https://maps.google.com/?q=" + lat + "," + lon;
+                const texto = "¡Hola Sra. Susana! Encontré a Darly en esta ubicación de Google Maps: " + mapaUrl;
+                
+                status.innerText = "¡Ubicación encontrada! Abriendo WhatsApp...";
+                window.location.href = "https://api.whatsapp.com/send?phone=" + telefonoDueño + "&text=" + encodeURIComponent(texto);
+            },
+            function(error) {
+                let mensajeError = "No se pudo obtener la ubicación. Abriendo WhatsApp...";
+                if (error.code === 1) {
+                    mensajeError = "⚠️ El permiso de ubicación está denegado en tu navegador. Abriendo WhatsApp directo...";
+                }
+                status.innerText = mensajeError;
+                setTimeout(function() { abrirWhatsAppFijo(telefonoDueño); }, 1500);
+            },
+            { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
+        );
     }
 
-    window.onload = pedirUbicacionAuto;
+    function abrirWhatsAppFijo(telefono) {
+        const texto = "¡Hola Sra. Susana! Encontré a Darly, por favor comuníquese conmigo.";
+        window.location.href = "https://api.whatsapp.com/send?phone=" + telefono + "&text=" + encodeURIComponent(texto);
+    }
 </script>
