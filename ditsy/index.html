@@ -48,7 +48,7 @@
     </div>
 
     <!-- BOTÓN 1: LLAMADA DIRECTA -->
-    <a href="tel:+5192305140" class="btn btn-call">📞 Llamar a la Dueña (+51 923 051 40)</a>
+    <a href="tel:+51920305140" class="btn btn-call">📞 Llamar a la Dueña (+51 920 305 140)</a>
     
     <!-- BOTÓN 2: WHATSAPP (JS PROTEGIDO) -->
     <button onclick="abrirWhatsapp()" class="btn btn-wsp">💬 Escribir por WhatsApp</button>
@@ -64,13 +64,13 @@
     function abrirWhatsapp() {
         const prot = "https://";
         const dom = "wa.me/";
-        const num = "5192305140";
+        const num = "51920305140";
         const txt = encodeURIComponent("¡Hola Sra. Susana! Encontré a su mascota Ditsy.");
         window.open(prot + dom + num + "?text=" + txt, "_blank");
     }
 
     function solicitarUbicacion() {
-        const telefono = "5192305140";
+        const telefono = "51920305140";
         const btn = document.getElementById("btnGps");
         const status = document.getElementById("statusMsg");
         status.style.display = "block";
