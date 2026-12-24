@@ -33,6 +33,7 @@
     <h1>DARLY</h1>
     <p class="breed">Raza Pequeña • Hembra</p>
     <div class="owner-info">👤 Dueña: Sra. Susana Jimenez</div>
+    
     <div class="info-box">
         <ul>
             <li><strong>🏡 Zona:</strong> San Juan de Lurigancho - Mariscal Cáceres</li>
@@ -41,10 +42,17 @@
             <li><strong>💊 Datos Especiales:</strong> Muy dócil y cariñosa</li>
         </ul>
     </div>
+
+    <!-- BOTÓN 1: LLAMADA DIRECTA -->
     <a href="tel:+51965206586" class="btn btn-call">📞 Llamar a la Dueña (+51 965 206 586)</a>
-    <a href="[suspicious link removed]." class="btn btn-wsp">💬 Escribir por WhatsApp</a>
+    
+    <!-- BOTÓN 2: MENSAJE WHATSAPP DIRECTO (CORREGIDO) -->
+    <a href="[suspicious link removed]." target="_blank" class="btn btn-wsp">💬 Escribir por WhatsApp</a>
+    
+    <!-- BOTÓN 3: UBICACIÓN GPS -->
     <button id="btnGps" onclick="solicitarUbicacion()" class="btn btn-geo">📍 Enviar mi Ubicación GPS a la Dueña</button>
     <div id="statusMsg" class="status-msg"></div>
+
     <p class="footer">Tecnología NFC Protegida • CREADIST</p>
 </div>
 
@@ -73,18 +81,18 @@
                 status.style.color = "#2ed573";
                 status.innerHTML = "¡Ubicación detectada! Abriendo WhatsApp...";
                 setTimeout(function() {
-                    window.location.href = "https://api.whatsapp.com/send?phone=" + telefono + "&text=" + encodeURIComponent(texto);
+                    window.location.href = "https://wa.me/" + telefono + "?text=" + encodeURIComponent(texto);
                     btn.disabled = false;
                 }, 600);
             },
             function(error) {
                 btn.disabled = false;
                 if (error.code === error.PERMISSION_DENIED) {
-                    status.innerHTML = "⚠️ <b>Permiso denegado:</b> Para compartir tu ubicación debes dar permiso de GPS a Chrome/Safari en tu celular.";
+                    status.innerHTML = "⚠️ <b>Permiso denegado:</b> Para compartir tu ubicación debes dar permiso de GPS a tu navegador.";
                 } else if (error.code === error.TIMEOUT) {
                     status.innerHTML = "⚠️ <b>Tiempo agotado:</b> Tu celular no entregó la ubicación a tiempo.";
                 } else {
-                    status.innerHTML = "⚠️ <b>Ubicación no disponible:</b> Verifica tu GPS.";
+                    status.innerHTML = "⚠️ <b>Ubicación no disponible:</b> Verifica que tu GPS esté encendido.";
                 }
             },
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 }
