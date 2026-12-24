@@ -13,11 +13,11 @@
         h1 { color: #2d3436; font-size: 1.8rem; margin-bottom: 3px; }
         .breed { color: #636e72; font-size: 0.95rem; margin-bottom: 12px; font-weight: 500; }
         .owner-info { background: #ffeaa7; color: #2d3436; font-weight: bold; padding: 8px 15px; border-radius: 20px; display: inline-block; font-size: 0.9rem; margin-bottom: 15px; }
-        .info-box { background: #fff0f2; margin: 0 20px 20px; padding: 15px; border-radius: 12px; font-size: 0.9rem; color: #2d3436; text-align: left; line-height: 1.5; }
+        .info-box { background: #fff0f2; margin: 0 20px 20px; padding: 15px; border-radius: 12px; font-size: 0.9rem; color: #2d3436; text-align: left; line-height: 1.5; border-left: 4px solid #ff4757; }
         .info-box ul { list-style: none; }
         .info-box li { margin-bottom: 8px; border-bottom: 1px dashed #ffb8b8; padding-bottom: 6px; }
         .info-box li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 8px 20px; padding: 14px; border: none; border-radius: 12px; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-decoration: none; transition: 0.2s; }
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 8px 20px; padding: 14px; border: none; border-radius: 12px; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-decoration: none; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-family: inherit; }
         .btn-call { background: #2ed573; color: white; }
         .btn-wsp { background: #25d366; color: white; }
         .btn-geo { background: #ff4757; color: white; }
@@ -46,8 +46,8 @@
     <!-- BOTÓN 1: LLAMADA DIRECTA -->
     <a href="tel:+51965206586" class="btn btn-call">📞 Llamar a la Dueña (+51 965 206 586)</a>
     
-    <!-- BOTÓN 2: MENSAJE WHATSAPP DIRECTO (CORREGIDO) -->
-    <a href="https://wa.me/51965206586">💬 Escribir por WhatsApp</a>
+    <!-- BOTÓN 2: WHATSAPP (CON FUNCIÓN JAVASCRIPT PROTEGIDA) -->
+    <button onclick="abrirWhatsapp()" class="btn btn-wsp">💬 Escribir por WhatsApp</button>
     
     <!-- BOTÓN 3: UBICACIÓN GPS -->
     <button id="btnGps" onclick="solicitarUbicacion()" class="btn btn-geo">📍 Enviar mi Ubicación GPS a la Dueña</button>
@@ -57,6 +57,14 @@
 </div>
 
 <script>
+    function abrirWhatsapp() {
+        const prot = "https://";
+        const dom = "wa.me/";
+        const num = "51965206586";
+        const txt = encodeURIComponent("¡Hola Sra. Susana! Encontré a su mascota Darly.");
+        window.open(prot + dom + num + "?text=" + txt, "_blank");
+    }
+
     function solicitarUbicacion() {
         const telefono = "51965206586";
         const btn = document.getElementById("btnGps");
@@ -81,18 +89,20 @@
                 status.style.color = "#2ed573";
                 status.innerHTML = "¡Ubicación detectada! Abriendo WhatsApp...";
                 setTimeout(function() {
-                    window.location.href = "https://wa.me/" + telefono + "?text=" + encodeURIComponent(texto);
+                    const prot = "https://";
+                    const dom = "wa.me/";
+                    window.location.href = prot + dom + telefono + "?text=" + encodeURIComponent(texto);
                     btn.disabled = false;
                 }, 600);
             },
             function(error) {
                 btn.disabled = false;
                 if (error.code === error.PERMISSION_DENIED) {
-                    status.innerHTML = "⚠️ <b>Permiso denegado:</b> Para compartir tu ubicación debes dar permiso de GPS a tu navegador.";
+                    status.innerHTML = "⚠️ <b>Permiso denegado:</b> Para compartir tu ubicación debes dar permiso de GPS.";
                 } else if (error.code === error.TIMEOUT) {
                     status.innerHTML = "⚠️ <b>Tiempo agotado:</b> Tu celular no entregó la ubicación a tiempo.";
                 } else {
-                    status.innerHTML = "⚠️ <b>Ubicación no disponible:</b> Verifica que tu GPS esté encendido.";
+                    status.innerHTML = "⚠️ <b>Ubicación no disponible:</b> Verifica tu GPS.";
                 }
             },
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 }
